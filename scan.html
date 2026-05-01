@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Perfection Scanner Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-color: #0d0409;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(255, 65, 108, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(255, 75, 43, 0.15), transparent 25%);
+            color: #ffffff;
+            overflow: hidden;
+            transition: background-image 0.1s ease-out;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 30px;
+            padding: 40px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            font-weight: 300;
+            color: #b0a3ab;
+            margin-bottom: 30px;
+        }
+
+        .scanner-container {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 30px auto;
+            border: 2px dashed rgba(255, 65, 108, 0.5);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, rgba(255,65,108,0.05) 0%, rgba(255,75,43,0.05) 100%);
+        }
+
+        .heart-focus {
+            font-size: 80px;
+            animation: pulse 2s infinite ease-in-out;
+            filter: drop-shadow(0 0 15px rgba(255, 65, 108, 0.4));
+            transition: transform 0.3s;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+
+        .laser {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(to bottom, rgba(255,65,108,0) 0%, rgba(255,65,108,0.8) 100%);
+            border-bottom: 2px solid #ff416c;
+            box-shadow: 0 10px 20px rgba(255, 65, 108, 0.4);
+            display: none;
+            animation: scanline 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-60px); }
+            50% { transform: translateY(220px); }
+            100% { transform: translateY(-60px); }
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 65, 108, 0.5);
+        }
+
+        .progress-wrapper {
+            display: none;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .progress-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            border-radius: 10px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .status-text {
+            font-size: 12px;
+            color: #ffb86c;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+            height: 18px;
+            transition: opacity 0.2s;
+        }
+
+        #results {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-stat {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 65, 108, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 17px;
+            font-weight: 700;
+            transition: transform 0.2s;
+        }
+
+        .result-stat:hover {
+            transform: scale(1.02);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .stat-label {
+            color: #e2d1d9;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: #ff4b2b;
+            text-shadow: 0 0 10px rgba(255, 75, 43, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="glass-card">
+        
+        <div id="main-screen">
+            <h1>Beauty Scanner</h1>
+            <p class="subtitle">Real-time Flawlessness Analysis</p>
+
+            <div class="scanner-container">
+                <div class="heart-focus" id="heart">💖</div>
+                <div class="laser" id="laser"></div>
+            </div>
+
+            <button onclick="startScan()" id="scan-btn">START SCAN</button>
+
+            <div class="progress-wrapper" id="progress-wrapper">
+                <p class="status-text" id="status-text">Calibrating sensors...</p>
+                <div class="progress-bg">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="results">
+            <h1>Analysis Complete</h1>
+            <p class="subtitle">Impeccable signature detected.</p>
+
+            <div class="result-stat">
+                <span class="stat-label">Cuteness Index</span>
+                <span class="stat-value" id="res-cute">100% 🥰</span>
+            </div>
+            <div class="result-stat">
+                <span class="stat-label">Beauty Metric</span>
+                <span class="stat-value" id="res-beauty">100% 💖</span>
+            </div>
+            <div class="result-stat">
+                <span class="stat-label">Perfectness Level</span>
+                <span class="stat-value" id="res-perfectness" style="color: #ffb86c;">1000% ✨</span>
+            </div>
+
+            <button onclick="resetScanner()" style="margin-top: 20px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: white; box-shadow: none;">Scan Someone Else</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Interactive Background
+        document.addEventListener("mousemove", (e) => {
+            const x = e.clientX;
+            const y = e.clientY;
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            
+            document.body.style.backgroundImage = `
+                radial-gradient(circle at ${x}px ${y}px, rgba(255, 65, 108, 0.2), transparent 30%),
+                radial-gradient(circle at ${width - x}px ${height - y}px, rgba(255, 75, 43, 0.15), transparent 30%)
+            `;
+        });
+
+        // Updated Dynamic Messages
+        const scanMessages = [
+            "Analyzing micro-expressions...",
+            "Quantifying charm parameters...",
+            "Calculating absolute perfectness...",
+            "Detecting angelic frequencies...",
+            "Measuring flawlessness vectors...",
+            "Verifying perfection algorithms..."
+        ];
+
+        function startScan() {
+            const btn = document.getElementById('scan-btn');
+            const laser = document.getElementById('laser');
+            const progressWrapper = document.getElementById('progress-wrapper');
+            const status = document.getElementById('status-text');
+            const progressFill = document.getElementById('progress-fill');
+            const heart = document.getElementById('heart');
+            
+            btn.style.display = 'none';
+            laser.style.display = 'block';
+            progressWrapper.style.display = 'block';
+            heart.style.animationDuration = '0.4s'; 
+            
+            let progress = 0;
+            
+            const scanInterval = setInterval(() => {
+                progress += Math.random() * 15 + 5; 
+                if (progress > 95) progress = 95; 
+                
+                progressFill.style.width = `${progress}%`;
+
+                if (Math.random() > 0.5) {
+                    status.style.opacity = 0;
+                    setTimeout(() => {
+                        const randomMsg = scanMessages[Math.floor(Math.random() * scanMessages.length)];
+                        status.innerText = randomMsg;
+                        status.style.opacity = 1;
+                    }, 200);
+                }
+            }, 600);
+
+            setTimeout(() => {
+                clearInterval(scanInterval);
+                progressFill.style.width = "100%";
+                status.innerText = "Match found!";
+
+                // Generate random stats over 100%
+                const cuteScore = Math.floor(Math.random() * 99) + 101; // 101% - 199%
+                const beautyScore = Math.floor(Math.random() * 99) + 101; 
+                // Perfectness is off the charts
+                const perfectScore = Math.floor(Math.random() * 8999) + 1000; // 1000% - 9999%
+
+                document.getElementById('res-cute').innerHTML = `${cuteScore}% 🥰`;
+                document.getElementById('res-beauty').innerHTML = `${beautyScore}% 💖`;
+                document.getElementById('res-perfectness').innerHTML = `${perfectScore}% ✨`;
+
+                setTimeout(() => {
+                    document.getElementById('main-screen').style.display = 'none';
+                    document.getElementById('results').style.display = 'block';
+                }, 500);
+
+            }, 3800); 
+        }
+
+        function resetScanner() {
+            document.getElementById('main-screen').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('scan-btn').style.display = 'block';
+            document.getElementById('laser').style.display = 'none';
+            document.getElementById('progress-wrapper').style.display = 'none';
+            document.getElementById('progress-fill').style.width = '0%';
+            document.getElementById('status-text').innerText = 'Calibrating sensors...';
+            document.getElementById('heart').style.animationDuration = '2s'; 
+        }
+    </script>
+</body>
+</html>
